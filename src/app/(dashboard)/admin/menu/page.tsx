@@ -1,13 +1,11 @@
+import { MenuManagement } from './_components/menu';
+
 export const metadata = {
-  title: 'WPU Cafe | Menu Management',
+  title: 'My Cafe | Menu Management',
 };
 
 const MenuManagementPage = () => {
-  return (
-    <div>
-      <h1>Menu Page</h1>
-    </div>
-  );
+  return <MenuManagement />;
 };
 
 export default MenuManagementPage;

@@ -1,8 +1,8 @@
 import Login from './_components/login';
 
-// export const metaData = {
-//   title: 'WPU Cafe | Login',
-// };
+export const metaData = {
+  title: 'My Cafe | Login',
+};
 
 const LoginPage = () => {
   return <Login />;
