@@ -47,7 +47,7 @@ const AppSidebar = () => {
                 <div className='flex items-center justify-center rounded-md bg-teal-500 p-2'>
                   <Coffee className='size-4' />
                 </div>
-                WPU Cafe
+                My Cafe
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
