@@ -11,6 +11,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
+import { Summary } from './summary';
 
 export const DetailOrder = ({ id }: { id: string }) => {
   const supabase = createClient();
@@ -115,6 +116,11 @@ export const DetailOrder = ({ id }: { id: string }) => {
             onChangePage={handleChangePage}
             onChangeLimit={handleChangeLimit}
           />
+        </div>
+        <div className='w-1/3'>
+          {order && (
+            <Summary order={order} orderMenu={orderMenu?.data} id={id} />
+          )}
         </div>
       </div>
     </div>
