@@ -100,7 +100,7 @@ export const DetailOrder = ({ id }: { id: string }) => {
     <div className='w-full space-y-4'>
       <div className='flex w-full items-center justify-between gap-4'>
         <h1 className='text-2xl font-bold'>Detail Order</h1>
-        <Link href=''>
+        <Link href={`/order/${id}/add`}>
           <Button>Add Order Item</Button>
         </Link>
       </div>

@@ -1,0 +1,32 @@
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { convertIDR } from '@/lib/utils';
+import { Menu } from '@/validations/menu-validation';
+import { ShoppingCart } from 'lucide-react';
+import Image from 'next/image';
+
+export const CardMenu = ({ menu }: { menu: Menu }) => {
+  return (
+    <Card key={menu.id} className='h-fit w-full gap-0 border p-0 shadow-sm'>
+      <Image
+        src={menu.image_url as string}
+        alt={menu.name}
+        width={400}
+        height={400}
+        className='w-full rounded-t-lg object-cover'
+      />
+      <CardContent className='px-4 py-2'>
+        <h3 className='text-lg font-semibold'>{menu.name}</h3>
+        <p className='text-muted-foreground line-clamp-2 text-sm'>
+          {menu.description}
+        </p>
+      </CardContent>
+      <CardFooter className='flex items-center justify-between p-4'>
+        <div className='text-xl font-bold'>{convertIDR(menu.price)}</div>
+        <Button className='cursor-pointer'>
+          <ShoppingCart />
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+};
