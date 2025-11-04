@@ -5,7 +5,13 @@ import { Menu } from '@/validations/menu-validation';
 import { ShoppingCart } from 'lucide-react';
 import Image from 'next/image';
 
-export const CardMenu = ({ menu }: { menu: Menu }) => {
+export const CardMenu = ({
+  menu,
+  onAddToCart,
+}: {
+  menu: Menu;
+  onAddToCart: (menu: Menu, action: 'increment' | 'decrement') => void;
+}) => {
   return (
     <Card key={menu.id} className='h-fit w-full gap-0 border p-0 shadow-sm'>
       <Image
@@ -23,7 +29,10 @@ export const CardMenu = ({ menu }: { menu: Menu }) => {
       </CardContent>
       <CardFooter className='flex items-center justify-between p-4'>
         <div className='text-xl font-bold'>{convertIDR(menu.price)}</div>
-        <Button className='cursor-pointer'>
+        <Button
+          className='cursor-pointer'
+          onClick={() => onAddToCart(menu, 'increment')}
+        >
           <ShoppingCart />
         </Button>
       </CardFooter>
