@@ -32,7 +32,7 @@ export const DetailOrder = ({ id }: { id: string }) => {
     queryFn: async () => {
       const result = await supabase
         .from('orders')
-        .select('id, customer_name, status, payment_url, tables (name, id)')
+        .select('id, customer_name, status, payment_token, tables (name, id)')
         .eq('order_id', id)
         .single();
 
@@ -179,9 +179,11 @@ export const DetailOrder = ({ id }: { id: string }) => {
     <div className='w-full space-y-4'>
       <div className='flex w-full items-center justify-between gap-4'>
         <h1 className='text-2xl font-bold'>Detail Order</h1>
-        <Link href={`/order/${id}/add`}>
-          <Button>Add Order Item</Button>
-        </Link>
+        {order?.status !== 'settled' && (
+          <Link href={`/order/${id}/add`}>
+            <Button>Add Order Item</Button>
+          </Link>
+        )}
       </div>
       <div className='flex w-full flex-col gap-4 lg:flex-row'>
         <div className='lg:w-2/3'>
