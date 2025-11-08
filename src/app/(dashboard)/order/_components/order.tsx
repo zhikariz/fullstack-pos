@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import useDataTable from '@/hooks/use-data-table';
-import createClient from '@/lib/supabase/client';
+import { createClientSupabase } from '@/lib/supabase/default';
 import { useQuery } from '@tanstack/react-query';
 import {
   startTransition,
@@ -28,7 +28,7 @@ import { useAuthStore } from '@/stores/auth-store';
 
 export const OrderManagement = () => {
   const profile = useAuthStore((state) => state.profile);
-  const supabase = createClient();
+  const supabase = createClientSupabase();
   const {
     currentPage,
     currentLimit,
@@ -40,7 +40,7 @@ export const OrderManagement = () => {
   const {
     data: orders,
     isLoading,
-    refetch,
+    refetch: refetchOrders,
   } = useQuery({
     queryKey: ['orders', currentPage, currentLimit, currentSearch],
     queryFn: async () => {
@@ -131,8 +131,7 @@ export const OrderManagement = () => {
     }
     if (reservedState?.status === 'success') {
       toast.success('Update Reservation Success');
-      refetch();
-      refetchTables();
+      refetchOrders();
     }
   }, [reservedState]);
 
@@ -206,6 +205,27 @@ export const OrderManagement = () => {
     });
   }, [orders]);
 
+  useEffect(() => {
+    const channel = supabase
+      .channel('change-order')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'orders',
+        },
+        () => {
+          refetchOrders();
+          refetchTables();
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
   return (
     <div className='w-full'>
       <div className='mb-4 flex w-full flex-col justify-between gap-2 lg:flex-row'>
@@ -220,7 +240,7 @@ export const OrderManagement = () => {
               <DialogTrigger asChild>
                 <Button variant='outline'>Create</Button>
               </DialogTrigger>
-              <DialogCreateOrder refetch={refetch} tables={tables} />
+              <DialogCreateOrder tables={tables} />
             </Dialog>
           )}
         </div>
@@ -236,19 +256,6 @@ export const OrderManagement = () => {
         onChangePage={handleChangePage}
         onChangeLimit={handleChangeLimit}
       />
-
-      {/* <DialogUpdateTable
-        open={selectedAction !== null && selectedAction.type === 'update'}
-        refetch={refetch}
-        currentData={selectedAction?.data}
-        handleChangeAction={handleChangeAction}
-      />
-      <DialogDeleteTable
-        open={selectedAction !== null && selectedAction.type === 'delete'}
-        refetch={refetch}
-        currentData={selectedAction?.data}
-        handleChangeAction={handleChangeAction}
-      /> */}
     </div>
   );
 };
