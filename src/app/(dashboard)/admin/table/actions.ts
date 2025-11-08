@@ -9,7 +9,7 @@ export const createTable = async (
   prevState: TableFormState,
   formData: FormData
 ) => {
-  let validatedFields = tableSchema.safeParse({
+  const validatedFields = tableSchema.safeParse({
     name: formData.get('name'),
     description: formData.get('description'),
     capacity: parseFloat(formData.get('capacity') as string),
@@ -54,7 +54,7 @@ export const updateTable = async (
   prevState: TableFormState,
   formData: FormData
 ) => {
-  let validatedFields = tableSchema.safeParse({
+  const validatedFields = tableSchema.safeParse({
     name: formData.get('name'),
     description: formData.get('description'),
     capacity: parseFloat(formData.get('capacity') as string),
