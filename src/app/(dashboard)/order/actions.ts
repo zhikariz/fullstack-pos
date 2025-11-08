@@ -2,10 +2,9 @@
 
 import createClient from '@/lib/supabase/server';
 import { FormState } from '@/types/general';
-import { OrderFormState } from '@/types/order';
-import { TableFormState } from '@/types/table';
+import { Cart, OrderFormState } from '@/types/order';
 import { orderFormSchema } from '@/validations/order-validation';
-import { tableSchema } from '@/validations/table-validation';
+import { redirect } from 'next/navigation';
 import z from 'zod';
 
 export const createOrder = async (
@@ -114,38 +113,17 @@ export const updateReservation = async (
   };
 };
 
-export const updateTable = async (
-  prevState: TableFormState,
-  formData: FormData
-) => {
-  let validatedFields = tableSchema.safeParse({
-    name: formData.get('name'),
-    description: formData.get('description'),
-    capacity: parseFloat(formData.get('capacity') as string),
-    status: formData.get('status'),
-  });
-
-  if (!validatedFields.success) {
-    return {
-      status: 'error',
-      errors: {
-        ...z.flattenError(validatedFields.error),
-        _form: [],
-      },
-    };
+export const addOrderItem = async (
+  prevState: OrderFormState,
+  data: {
+    order_id: string;
+    items: Cart[];
   }
-
+) => {
   const supabase = await createClient();
+  const payload = data.items.map(({ total, menu, ...item }) => item);
 
-  const { error } = await supabase
-    .from('tables')
-    .update({
-      name: validatedFields.data.name,
-      description: validatedFields.data.description,
-      capacity: validatedFields.data.capacity,
-      status: validatedFields.data.status,
-    })
-    .eq('id', formData.get('id'));
+  const { error } = await supabase.from('orders_menus').insert(payload);
 
   if (error) {
     return {
@@ -157,20 +135,20 @@ export const updateTable = async (
     };
   }
 
-  return {
-    status: 'success',
-  };
+  redirect(`/order/${data.order_id}`);
 };
 
-export const deleteTable = async (
-  prevState: TableFormState,
+export const updateStatusOrderItem = async (
+  prevState: FormState,
   formData: FormData
 ) => {
   const supabase = await createClient();
 
   const { error } = await supabase
-    .from('tables')
-    .delete()
+    .from('orders_menus')
+    .update({
+      status: formData.get('status'),
+    })
     .eq('id', formData.get('id'));
 
   if (error) {
