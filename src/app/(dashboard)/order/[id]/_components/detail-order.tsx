@@ -21,8 +21,10 @@ import {
 import { EllipsisVertical } from 'lucide-react';
 import { updateStatusOrderItem } from '../../actions';
 import { INITIAL_STATE_ACTION } from '@/constants/general-constant';
+import { useAuthStore } from '@/stores/auth-store';
 
 export const DetailOrder = ({ id }: { id: string }) => {
+  const profile = useAuthStore((state) => state.profile);
   const supabase = createClient();
   const { currentPage, currentLimit, handleChangePage, handleChangeLimit } =
     useDataTable();
@@ -179,7 +181,7 @@ export const DetailOrder = ({ id }: { id: string }) => {
     <div className='w-full space-y-4'>
       <div className='flex w-full items-center justify-between gap-4'>
         <h1 className='text-2xl font-bold'>Detail Order</h1>
-        {order?.status !== 'settled' && (
+        {order?.status !== 'settled' && profile.role !== 'kitchen' && (
           <Link href={`/order/${id}/add`}>
             <Button>Add Order Item</Button>
           </Link>
