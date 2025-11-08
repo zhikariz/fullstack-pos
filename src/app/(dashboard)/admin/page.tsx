@@ -1,9 +1,11 @@
+import { Dashboard } from './_components/dashboard';
+
+const metadata = {
+  title: 'My Cafe | Dashboard',
+};
+
 const AdminDashboardPage = () => {
-  return (
-    <div>
-      <button>Dashboard</button>
-    </div>
-  );
+  return <Dashboard />;
 };
 
 export default AdminDashboardPage;
