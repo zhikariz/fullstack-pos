@@ -3,19 +3,23 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
+import { INITIAL_STATE_ACTION } from '@/constants/general-constant';
 import { useDebounce } from '@/hooks/use-debounce';
 import { convertIDR } from '@/lib/utils';
 import { Cart } from '@/types/order';
 import { Menu } from '@/validations/menu-validation';
-import { Bai_Jamjuree } from 'next/font/google';
 import Image from 'next/image';
-import { Dispatch, SetStateAction } from 'react';
+import { Dispatch, SetStateAction, useActionState } from 'react';
+import { addOrderItem } from '../../../actions';
+import { Loader2 } from 'lucide-react';
 
 export const CartSection = ({
   order,
   carts,
   setCarts,
   onAddToCart,
+  isLoading,
+  onOrder,
 }: {
   order:
     | {
@@ -30,6 +34,8 @@ export const CartSection = ({
   carts: Cart[];
   setCarts: Dispatch<SetStateAction<Cart[]>>;
   onAddToCart: (menu: Menu, action: 'increment' | 'decrement') => void;
+  isLoading: boolean;
+  onOrder: () => void;
 }) => {
   const debounce = useDebounce();
 
@@ -116,6 +122,12 @@ export const CartSection = ({
           ) : (
             <p className='text-muted-foreground text-sm'>No items in cart.</p>
           )}
+          <Button
+            onClick={() => onOrder()}
+            className='w-full cursor-pointer bg-teal-500 font-semibold text-white hover:bg-teal-600'
+          >
+            {isLoading ? <Loader2 className='animate-spin' /> : 'Order'}
+          </Button>
         </div>
       </CardContent>
     </Card>
