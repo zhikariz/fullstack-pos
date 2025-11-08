@@ -24,8 +24,10 @@ import { INITIAL_STATE_ACTION } from '@/constants/general-constant';
 import { updateReservation } from '../actions';
 import { Ban, Link2Icon, ScrollText } from 'lucide-react';
 import Link from 'next/link';
+import { useAuthStore } from '@/stores/auth-store';
 
 export const OrderManagement = () => {
+  const profile = useAuthStore((state) => state.profile);
   const supabase = createClient();
   const {
     currentPage,
@@ -176,7 +178,7 @@ export const OrderManagement = () => {
         </div>,
         <DropdownAction
           menu={
-            order.status === 'reserved'
+            order.status === 'reserved' && profile.role !== 'kitchen'
               ? reservedActionList.map((item) => ({
                   label: item.label,
                   action: () =>
@@ -213,12 +215,14 @@ export const OrderManagement = () => {
             placeholder='Search...'
             onChange={(e) => handleChangeSearch(e.target.value)}
           />
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant='outline'>Create</Button>
-            </DialogTrigger>
-            <DialogCreateOrder refetch={refetch} tables={tables} />
-          </Dialog>
+          {profile.role !== 'kitchen' && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant='outline'>Create</Button>
+              </DialogTrigger>
+              <DialogCreateOrder refetch={refetch} tables={tables} />
+            </Dialog>
+          )}
         </div>
       </div>
 
