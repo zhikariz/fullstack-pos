@@ -1,14 +1,18 @@
 'use client';
 
 import { LineCharts } from '@/components/common/line-chart';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import createClient from '@/lib/supabase/client';
+import { convertIDR } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 
 export const Dashboard = () => {
   const supabase = createClient();
@@ -17,11 +21,7 @@ export const Dashboard = () => {
   lastWeek.setDate(lastWeek.getDate() - 7);
   lastWeek.setHours(0, 0, 0, 0);
 
-  const {
-    data: orders,
-    isLoading,
-    refetch,
-  } = useQuery({
+  const { data: orders } = useQuery({
     queryKey: ['orders-per-day'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -40,23 +40,203 @@ export const Dashboard = () => {
       return Object.entries(counts).map(([name, total]) => ({ name, total }));
     },
   });
+
+  const thisMonth = new Date(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    1
+  ).toISOString();
+
+  const lastMonth = new Date(new Date().getFullYear(), 0, 1).toISOString();
+
+  const { data: revenue } = useQuery({
+    queryKey: ['revenue-this-month'],
+    queryFn: async () => {
+      const { data: dataThisMonth } = await supabase
+        .from('orders_menus')
+        .select('quantity, menus (price), created_at')
+        .gte('created_at', thisMonth);
+
+      const { data: dataLastMonth } = await supabase
+        .from('orders_menus')
+        .select('quantity, menus (price), created_at')
+        .gte('created_at', lastMonth)
+        .lt('created_at', thisMonth);
+
+      const totalRevenueThisMonth = (dataThisMonth || []).reduce(
+        (sum, item) => {
+          const price = (item.menus as unknown as { price: number }).price;
+          return sum + price * item.quantity;
+        },
+        0
+      );
+
+      const totalRevenueLastMonth = (dataLastMonth || []).reduce(
+        (sum, item) => {
+          const price = (item.menus as unknown as { price: number }).price;
+          return sum + price * item.quantity;
+        },
+        0
+      );
+
+      const growthRate = (
+        ((totalRevenueThisMonth - totalRevenueLastMonth) /
+          totalRevenueLastMonth) *
+        100
+      ).toFixed(2);
+
+      const daysInData = new Set(
+        (dataThisMonth || []).map((item) =>
+          new Date(item.created_at).toISOString().slice(0, 10)
+        )
+      ).size;
+
+      const averageRevenueThisMonth =
+        daysInData > 0 ? totalRevenueThisMonth / daysInData : 0;
+
+      return {
+        totalRevenueThisMonth,
+        totalRevenueLastMonth,
+        growthRate,
+        averageRevenueThisMonth,
+      };
+    },
+  });
+
+  const { data: totalOrderThisMonth } = useQuery({
+    queryKey: ['total-order-this-month'],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from('orders')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'settled')
+        .gte('created_at', thisMonth);
+
+      return count || 0;
+    },
+  });
+
+  const { data: lastOrder } = useQuery({
+    queryKey: ['last-order'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('orders')
+        .select('id, order_id, customer_name, status, tables(name, id)')
+        .eq('status', 'process')
+        .limit(5)
+        .order('created_at', { ascending: false });
+
+      return data;
+    },
+  });
+
   return (
     <div className='w-full'>
       <div className='mb-4 flex w-full flex-col justify-between gap-2 lg:flex-row'>
         <h1 className='text-2xl font-bold'>Dashboard</h1>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Order Create per Week</CardTitle>
-          <CardDescription>
-            Showing order from {lastWeek.toLocaleDateString()} to{' '}
-            {new Date().toLocaleDateString()}
-          </CardDescription>
-        </CardHeader>
-        <div className='h-64 w-full p-6'>
-          <LineCharts data={orders || []} />
-        </div>
-      </Card>
+      <div className='mb-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
+        <Card>
+          <CardHeader>
+            <CardDescription>Total Revenue</CardDescription>
+            <CardTitle className='text-3xl font-bold'>
+              {convertIDR(revenue?.totalRevenueThisMonth || 0)}
+            </CardTitle>
+          </CardHeader>
+          <CardFooter>
+            <div className='text-muted-foreground text-sm'>
+              *Revenue this month
+            </div>
+          </CardFooter>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>Average Revenue</CardDescription>
+            <CardTitle className='text-3xl font-bold'>
+              {convertIDR(revenue?.averageRevenueThisMonth || 0)}
+            </CardTitle>
+          </CardHeader>
+          <CardFooter>
+            <div className='text-muted-foreground text-sm'>
+              *Average per day
+            </div>
+          </CardFooter>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>Total Order</CardDescription>
+            <CardTitle className='text-3xl font-bold'>
+              {totalOrderThisMonth}
+            </CardTitle>
+          </CardHeader>
+          <CardFooter>
+            <div className='text-muted-foreground text-sm'>
+              *Order settled this month
+            </div>
+          </CardFooter>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>Growth Rate</CardDescription>
+            <CardTitle className='text-3xl font-bold'>
+              {revenue?.growthRate || 0}%
+            </CardTitle>
+          </CardHeader>
+          <CardFooter>
+            <div className='text-muted-foreground text-sm'>
+              *Compared to last month
+            </div>
+          </CardFooter>
+        </Card>
+      </div>
+      <div className='flex flex-col gap-4 lg:flex-row'>
+        <Card className='w-full lg:w-2/3'>
+          <CardHeader>
+            <CardTitle>Order Create per Week</CardTitle>
+            <CardDescription>
+              Showing order from {lastWeek.toLocaleDateString()} to{' '}
+              {new Date().toLocaleDateString()}
+            </CardDescription>
+          </CardHeader>
+          <div className='h-64 w-full p-6'>
+            <LineCharts data={orders || []} />
+          </div>
+        </Card>
+        <Card className='w-full lg:w-1/3'>
+          <CardHeader>
+            <CardTitle>Active Order</CardTitle>
+            <CardDescription>Showing last 5 active orders</CardDescription>
+          </CardHeader>
+          <div className='px-6'>
+            {lastOrder ? (
+              lastOrder.map((order) => (
+                <div
+                  key={order.id}
+                  className='mb-4 flex items-center justify-between gap-4'
+                >
+                  <div>
+                    <h3 className='font-semibold'>{order.customer_name}</h3>
+                    <p className='text-muted-foreground text-sm'>
+                      Table:{' '}
+                      {(order.tables as unknown as { name: string }).name}
+                    </p>
+                    <p className='text-muted-foreground text-sm'>
+                      Order ID: {order.id}
+                    </p>
+                  </div>
+                  <Link href={`/order/${order.order_id}`}>
+                    <Button className='mt-2' size='sm'>
+                      Detail
+                    </Button>
+                  </Link>
+                </div>
+              ))
+            ) : (
+              <p>No active orders</p>
+            )}
+          </div>
+        </Card>
+      </div>
     </div>
   );
 };
