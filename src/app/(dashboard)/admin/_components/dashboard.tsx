@@ -211,20 +211,20 @@ export const Dashboard = () => {
             {lastOrder ? (
               lastOrder.map((order) => (
                 <div
-                  key={order.id}
+                  key={order?.id}
                   className='mb-4 flex items-center justify-between gap-4'
                 >
                   <div>
-                    <h3 className='font-semibold'>{order.customer_name}</h3>
+                    <h3 className='font-semibold'>{order?.customer_name}</h3>
                     <p className='text-muted-foreground text-sm'>
                       Table:{' '}
-                      {(order.tables as unknown as { name: string }).name}
+                      {(order.tables as unknown as { name: string })?.name}
                     </p>
                     <p className='text-muted-foreground text-sm'>
-                      Order ID: {order.id}
+                      Order ID: {order?.id}
                     </p>
                   </div>
-                  <Link href={`/order/${order.order_id}`}>
+                  <Link href={`/order/${order?.order_id}`}>
                     <Button className='mt-2' size='sm'>
                       Detail
                     </Button>
