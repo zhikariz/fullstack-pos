@@ -120,7 +120,11 @@ export const Summary = ({
             <Button
               type='submit'
               onClick={() => handleGeneratePayment()}
-              disabled={!isAllServed || isPendingGeneratePayment}
+              disabled={
+                !isAllServed ||
+                isPendingGeneratePayment ||
+                orderMenu?.length === 0
+              }
               className='w-full cursor-pointer bg-teal-500 font-semibold text-white hover:bg-teal-600'
             >
               {isPendingGeneratePayment ? (
