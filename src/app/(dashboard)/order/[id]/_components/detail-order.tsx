@@ -22,6 +22,7 @@ import { EllipsisVertical } from 'lucide-react';
 import { updateStatusOrderItem } from '../../actions';
 import { INITIAL_STATE_ACTION } from '@/constants/general-constant';
 import { useAuthStore } from '@/stores/auth-store';
+import Receipt from './receipt';
 
 export const DetailOrder = ({ id }: { id: string }) => {
   const profile = useAuthStore((state) => state.profile);
@@ -34,7 +35,9 @@ export const DetailOrder = ({ id }: { id: string }) => {
     queryFn: async () => {
       const result = await supabase
         .from('orders')
-        .select('id, customer_name, status, payment_token, tables (name, id)')
+        .select(
+          'id, customer_name, status, payment_token, tables (name, id), created_at'
+        )
         .eq('order_id', id)
         .single();
 
@@ -207,6 +210,9 @@ export const DetailOrder = ({ id }: { id: string }) => {
           <Link href={`/order/${id}/add`}>
             <Button>Add Order Item</Button>
           </Link>
+        )}
+        {order?.status === 'settled' && (
+          <Receipt order={order} orderMenu={orderMenu?.data} orderId={id} />
         )}
       </div>
       <div className='flex w-full flex-col gap-4 lg:flex-row'>
