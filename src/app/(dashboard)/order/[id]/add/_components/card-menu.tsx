@@ -13,19 +13,24 @@ export const CardMenu = ({
   onAddToCart: (menu: Menu, action: 'increment' | 'decrement') => void;
 }) => {
   return (
-    <Card key={menu.id} className='h-fit w-full gap-0 border p-0 shadow-sm'>
-      <Image
-        src={menu.image_url as string}
-        alt={menu.name}
-        width={400}
-        height={400}
-        className='w-full rounded-t-lg object-cover'
-      />
-      <CardContent className='px-4 py-2'>
-        <h3 className='text-lg font-semibold'>{menu.name}</h3>
-        <p className='text-muted-foreground line-clamp-2 text-sm'>
-          {menu.description}
-        </p>
+    <Card
+      key={menu.id}
+      className='flex w-full flex-col justify-between gap-0 border p-0 shadow-sm'
+    >
+      <CardContent className='p-0'>
+        <Image
+          src={menu.image_url as string}
+          alt={menu.name}
+          width={400}
+          height={400}
+          className='w-full rounded-t-lg object-cover'
+        />
+        <div className='px-4 py-2'>
+          <h3 className='text-lg font-semibold'>{menu.name}</h3>
+          <p className='text-muted-foreground line-clamp-2 text-sm'>
+            {menu.description}
+          </p>
+        </div>
       </CardContent>
       <CardFooter className='flex items-center justify-between p-4'>
         <div className='text-xl font-bold'>{convertIDR(menu.price)}</div>

@@ -3,12 +3,14 @@
 import createClient from '@/lib/supabase/server';
 import { FormState } from '@/types/general';
 import { Cart, OrderFormState } from '@/types/order';
-import { orderFormSchema } from '@/validations/order-validation';
+import {
+  orderFormSchema,
+  orderTakeAwayFormSchema,
+} from '@/validations/order-validation';
 import { redirect } from 'next/navigation';
 import z from 'zod';
 import midtrans from 'midtrans-client';
 import { environment } from '@/configs/environment';
-import { transcode } from 'buffer';
 
 export const createOrder = async (
   prevState: OrderFormState,
@@ -229,5 +231,48 @@ export const generatePayment = async (
     data: {
       payment_token: `${result.token}`,
     },
+  };
+};
+
+export const createOrderTakeAway = async (
+  prevState: OrderFormState,
+  formData: FormData
+) => {
+  const validatedFields = orderTakeAwayFormSchema.safeParse({
+    customer_name: formData.get('customer_name'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      status: 'error',
+      errors: {
+        ...z.flattenError(validatedFields.error),
+        _form: [],
+      },
+    };
+  }
+
+  const supabase = await createClient();
+
+  const orderId = `MYCAFE-${Date.now()}`;
+
+  const { error } = await supabase.from('orders').insert({
+    order_id: orderId,
+    customer_name: validatedFields.data.customer_name,
+    status: 'process',
+  });
+
+  if (error) {
+    return {
+      status: 'error',
+      errors: {
+        ...prevState.errors,
+        _form: [error.message],
+      },
+    };
+  }
+
+  return {
+    status: 'success',
   };
 };

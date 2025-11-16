@@ -21,7 +21,7 @@ export const Success = () => {
         .select()
         .single();
 
-      if (data) {
+      if (data && data.table_id) {
         await supabase
           .from('tables')
           .update({ status: 'available' })

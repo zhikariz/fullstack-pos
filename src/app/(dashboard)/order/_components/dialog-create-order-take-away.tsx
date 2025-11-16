@@ -1,15 +1,16 @@
 import {
-  INITIAL_ORDER,
-  INITIAL_STATE_ORDER,
-  STATUS_CREATE_ORDER,
+  INITIAL_ORDER_TAKE_AWAY,
+  INITIAL_STATE_ORDER_TAKE_AWAY,
 } from '@/constants/order-constant';
-import { OrderForm, orderFormSchema } from '@/validations/order-validation';
-import { Table } from '@/validations/table-validation';
+import {
+  OrderTakeAwayForm,
+  orderTakeAwayFormSchema,
+} from '@/validations/order-validation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { startTransition, useActionState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { createOrder } from '../actions';
+import { createOrderTakeAway } from '../actions';
 import {
   DialogClose,
   DialogContent,
@@ -20,21 +21,20 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import FormInput from '@/components/common/form-input';
-import FormSelect from '@/components/common/form-select';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 
-const DialogCreateOrder = ({
-  tables,
+const DialogCreateOrderTakeAway = ({
+  closeDialog,
 }: {
-  tables: Table[] | undefined | null;
+  closeDialog: () => void;
 }) => {
-  const form = useForm<OrderForm>({
-    resolver: zodResolver(orderFormSchema),
-    defaultValues: INITIAL_ORDER,
+  const form = useForm<OrderTakeAwayForm>({
+    resolver: zodResolver(orderTakeAwayFormSchema),
+    defaultValues: INITIAL_ORDER_TAKE_AWAY,
   });
   const [createOrderState, createOrderAction, isPendingCreateOrder] =
-    useActionState(createOrder, INITIAL_STATE_ORDER);
+    useActionState(createOrderTakeAway, INITIAL_STATE_ORDER_TAKE_AWAY);
 
   const onSubmit = form.handleSubmit(async (data) => {
     const formData = new FormData();
@@ -54,39 +54,26 @@ const DialogCreateOrder = ({
     if (createOrderState?.status === 'success') {
       toast.success('Create Order Success');
       form.reset();
-      document.querySelector<HTMLButtonElement>('[data-state="open"]')?.click();
+      closeDialog();
     }
   }, [createOrderState]);
   return (
     <DialogContent className='sm:max-w-[425px]'>
       <Form {...form}>
         <DialogHeader>
-          <DialogTitle>Create Order</DialogTitle>
+          <DialogTitle>Create Order Take Away</DialogTitle>
           <DialogDescription>Insert a new Order</DialogDescription>
         </DialogHeader>
         <form action='' onSubmit={onSubmit} className='space-y-4'>
-          <FormInput
-            form={form}
-            name='customer_name'
-            label='Customer Name'
-            placeholder='Insert customer name here'
-          />
-          <FormSelect
-            form={form}
-            name='table_id'
-            label='Table'
-            selectItem={(tables || [])?.map((table: Table) => ({
-              value: `${table.id}`,
-              label: `${table.name} - ${table.status} (${table.capacity} pax)`,
-              disabled: table.status !== 'available',
-            }))}
-          />
-          <FormSelect
-            form={form}
-            name='status'
-            label='Status'
-            selectItem={STATUS_CREATE_ORDER}
-          />
+          <div className='max-h-[50vh] space-y-4 overflow-y-auto p-1'>
+            <FormInput
+              form={form}
+              name='customer_name'
+              label='Customer Name'
+              placeholder='Insert customer name here'
+            />
+          </div>
+
           <DialogFooter>
             <DialogClose asChild>
               <Button variant='outline'>Cancel</Button>
@@ -105,4 +92,4 @@ const DialogCreateOrder = ({
   );
 };
 
-export default DialogCreateOrder;
+export default DialogCreateOrderTakeAway;
