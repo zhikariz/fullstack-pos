@@ -19,12 +19,20 @@ import { toast } from 'sonner';
 import { Table } from '@/validations/table-validation';
 import { cn } from '@/lib/utils';
 import { HEADER_TABLE_ORDER } from '@/constants/order-constant';
-import DialogCreateOrder from './dialog-create-order';
+import DialogCreateOrderDineIn from './dialog-create-order-dine-in';
 import { INITIAL_STATE_ACTION } from '@/constants/general-constant';
 import { updateReservation } from '../actions';
-import { Ban, Link2Icon, ScrollText } from 'lucide-react';
+import { Ban, Link2Icon, Package, ScrollText, Utensils } from 'lucide-react';
 import Link from 'next/link';
 import { useAuthStore } from '@/stores/auth-store';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import DialogCreateOrderTakeAway from './dialog-create-order-take-away';
 
 export const OrderManagement = () => {
   const profile = useAuthStore((state) => state.profile);
@@ -85,15 +93,6 @@ export const OrderManagement = () => {
       return result.data;
     },
   });
-
-  const [selectedAction, setSelectedAction] = useState<{
-    data: Table;
-    type: 'update' | 'delete';
-  } | null>(null);
-
-  const handleChangeAction = (open: boolean) => {
-    if (!open) setSelectedAction(null);
-  };
 
   const totalPages = useMemo(() => {
     return orders && orders.count !== null
@@ -165,7 +164,7 @@ export const OrderManagement = () => {
         currentLimit * (currentPage - 1) + index + 1,
         order.order_id,
         order.customer_name,
-        (order.tables as unknown as { name: string }).name,
+        (order.tables as unknown as { name: string })?.name || 'Take Away',
         <div
           className={cn('w-fit rounded-full px-2 py-1 text-white capitalize', {
             'bg-lime-600': order.status === 'settled',
@@ -184,7 +183,7 @@ export const OrderManagement = () => {
                   action: () =>
                     item.action(
                       order.id,
-                      (order.tables as unknown as { id: string }).id
+                      (order.tables as unknown as { id: string })?.id
                     ),
                 }))
               : [
@@ -205,6 +204,8 @@ export const OrderManagement = () => {
       ];
     });
   }, [orders]);
+
+  const [openCreateOrder, setOpenCreateOrder] = useState(false);
 
   useEffect(() => {
     const channel = supabase
@@ -237,12 +238,39 @@ export const OrderManagement = () => {
             onChange={(e) => handleChangeSearch(e.target.value)}
           />
           {profile.role !== 'kitchen' && (
-            <Dialog>
-              <DialogTrigger asChild>
+            <DropdownMenu
+              open={openCreateOrder}
+              onOpenChange={setOpenCreateOrder}
+            >
+              <DropdownMenuTrigger asChild>
                 <Button variant='outline'>Create</Button>
-              </DialogTrigger>
-              <DialogCreateOrder tables={tables} />
-            </Dialog>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel className='font-bold'>
+                  Create Order
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <Dialog>
+                  <DialogTrigger className='hover:bg-muted flex w-full items-center gap-2 rounded-md p-2 text-sm'>
+                    <Utensils className='size-4' />
+                    Dine In
+                  </DialogTrigger>
+                  <DialogCreateOrderDineIn
+                    tables={tables}
+                    closeDialog={() => setOpenCreateOrder(false)}
+                  />
+                </Dialog>
+                <Dialog>
+                  <DialogTrigger className='hover:bg-muted flex w-full items-center gap-2 rounded-md p-2 text-sm'>
+                    <Package className='size-4' />
+                    Take Away
+                  </DialogTrigger>
+                  <DialogCreateOrderTakeAway
+                    closeDialog={() => setOpenCreateOrder(false)}
+                  />
+                </Dialog>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
       </div>
