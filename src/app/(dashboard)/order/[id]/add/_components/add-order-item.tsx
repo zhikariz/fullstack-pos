@@ -20,10 +20,8 @@ export const AddOrderItem = ({ id }: { id: string }) => {
   const supabase = createClient();
 
   const {
-    currentPage,
     currentSearch,
     currentFilter,
-    handleChangePage,
     handleChangeSearch,
     handleChangeFilter,
   } = useDataTable();
@@ -76,6 +74,8 @@ export const AddOrderItem = ({ id }: { id: string }) => {
 
   const handleAddToCart = (menu: Menu, action: 'increment' | 'decrement') => {
     const existingItem = carts.find((item) => item.menu_id === menu.id);
+    const priceAfterDiscount =
+      menu.price - menu.price * ((menu.discount || 0) / 100);
     if (existingItem) {
       if (action === 'decrement') {
         if (existingItem.quantity > 1) {
@@ -85,7 +85,7 @@ export const AddOrderItem = ({ id }: { id: string }) => {
                 ? {
                     ...item,
                     quantity: item.quantity - 1,
-                    total: item.total - menu.price,
+                    nominal: item.nominal - priceAfterDiscount,
                   }
                 : item
             )
@@ -100,7 +100,7 @@ export const AddOrderItem = ({ id }: { id: string }) => {
               ? {
                   ...item,
                   quantity: item.quantity + 1,
-                  total: item.total + menu.price,
+                  nominal: item.nominal + priceAfterDiscount,
                 }
               : item
           )
@@ -112,7 +112,7 @@ export const AddOrderItem = ({ id }: { id: string }) => {
         {
           menu_id: menu.id,
           quantity: 1,
-          total: menu.price,
+          nominal: priceAfterDiscount,
           notes: '',
           menu,
         },
@@ -120,8 +120,10 @@ export const AddOrderItem = ({ id }: { id: string }) => {
     }
   };
 
-  const [addOrderItemState, addOrderItemAction, isPendingAddOrderItem] =
-    useActionState(addOrderItem, INITIAL_STATE_ACTION);
+  const [_, addOrderItemAction, isPendingAddOrderItem] = useActionState(
+    addOrderItem,
+    INITIAL_STATE_ACTION
+  );
 
   const handleOrder = async () => {
     const data = {

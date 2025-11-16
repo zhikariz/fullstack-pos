@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 import { useAuthStore } from '@/stores/auth-store';
+import { Elsie_Swash_Caps } from 'next/font/google';
 
 declare global {
   interface Window {
@@ -30,12 +31,14 @@ export const Summary = ({
       name: string;
     }[];
     status: string;
+    payment_token?: string;
   };
   orderMenu:
     | {
         menus: Menu;
         quantity: number;
         status: string;
+        nominal: number;
       }[]
     | null
     | undefined;
@@ -54,14 +57,18 @@ export const Summary = ({
   ] = useActionState(generatePayment, INITIAL_STATE_GENERATE_PAYMENT);
 
   const handleGeneratePayment = () => {
-    const formData = new FormData();
-    formData.append('id', id || '');
-    formData.append('gross_amount', grandTotal.toString());
-    formData.append('customer_name', order?.customer_name || '');
+    if (order.payment_token) {
+      window.snap.pay(order.payment_token);
+    } else {
+      const formData = new FormData();
+      formData.append('id', id || '');
+      formData.append('gross_amount', grandTotal.toString());
+      formData.append('customer_name', order?.customer_name || '');
 
-    startTransition(() => {
-      generatePaymentAction(formData);
-    });
+      startTransition(() => {
+        generatePaymentAction(formData);
+      });
+    }
   };
 
   useEffect(() => {
@@ -122,7 +129,7 @@ export const Summary = ({
           {order?.status === 'process' && profile.role !== 'kitchen' && (
             <Button
               type='submit'
-              onClick={() => handleGeneratePayment()}
+              onClick={handleGeneratePayment}
               disabled={
                 !isAllServed ||
                 isPendingGeneratePayment ||

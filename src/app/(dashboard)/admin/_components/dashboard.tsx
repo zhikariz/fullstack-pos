@@ -16,23 +16,23 @@ import Link from 'next/link';
 
 export const Dashboard = () => {
   const supabase = createClient();
-
   const lastWeek = new Date();
-  lastWeek.setDate(lastWeek.getDate() - 7);
+  lastWeek.setDate(lastWeek.getDate() - 6);
   lastWeek.setHours(0, 0, 0, 0);
 
   const { data: orders } = useQuery({
     queryKey: ['orders-per-day'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from('orders')
         .select('created_at')
+        .eq('status', 'settled')
         .gte('created_at', lastWeek.toISOString())
         .order('created_at');
 
       const counts: Record<string, number> = {};
 
-      (data || []).forEach((order) => {
+      (data ?? []).forEach((order) => {
         const date = new Date(order.created_at).toISOString().slice(0, 10);
         counts[date] = (counts[date] || 0) + 1;
       });
@@ -50,31 +50,29 @@ export const Dashboard = () => {
   const lastMonth = new Date(new Date().getFullYear(), 0, 1).toISOString();
 
   const { data: revenue } = useQuery({
-    queryKey: ['revenue-this-month'],
+    queryKey: ['revenue'],
     queryFn: async () => {
       const { data: dataThisMonth } = await supabase
         .from('orders_menus')
-        .select('quantity, menus (price), created_at')
+        .select('nominal, created_at')
         .gte('created_at', thisMonth);
 
       const { data: dataLastMonth } = await supabase
         .from('orders_menus')
-        .select('quantity, menus (price), created_at')
+        .select('nominal, created_at')
         .gte('created_at', lastMonth)
         .lt('created_at', thisMonth);
 
-      const totalRevenueThisMonth = (dataThisMonth || []).reduce(
+      const totalRevenueThisMonth = (dataThisMonth ?? []).reduce(
         (sum, item) => {
-          const price = (item.menus as unknown as { price: number }).price;
-          return sum + price * item.quantity;
+          return sum + item.nominal;
         },
         0
       );
 
-      const totalRevenueLastMonth = (dataLastMonth || []).reduce(
+      const totalRevenueLastMonth = (dataLastMonth ?? []).reduce(
         (sum, item) => {
-          const price = (item.menus as unknown as { price: number }).price;
-          return sum + price * item.quantity;
+          return sum + item.nominal;
         },
         0
       );
@@ -86,7 +84,7 @@ export const Dashboard = () => {
       ).toFixed(2);
 
       const daysInData = new Set(
-        (dataThisMonth || []).map((item) =>
+        (dataThisMonth ?? []).map((item) =>
           new Date(item.created_at).toISOString().slice(0, 10)
         )
       ).size;
@@ -97,22 +95,22 @@ export const Dashboard = () => {
       return {
         totalRevenueThisMonth,
         totalRevenueLastMonth,
-        growthRate,
         averageRevenueThisMonth,
+        growthRate,
       };
     },
   });
 
-  const { data: totalOrderThisMonth } = useQuery({
-    queryKey: ['total-order-this-month'],
+  const { data: totalOrder } = useQuery({
+    queryKey: ['total-order'],
     queryFn: async () => {
       const { count } = await supabase
         .from('orders')
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact' })
         .eq('status', 'settled')
         .gte('created_at', thisMonth);
 
-      return count || 0;
+      return count;
     },
   });
 
@@ -140,7 +138,7 @@ export const Dashboard = () => {
           <CardHeader>
             <CardDescription>Total Revenue</CardDescription>
             <CardTitle className='text-3xl font-bold'>
-              {convertIDR(revenue?.totalRevenueThisMonth || 0)}
+              {convertIDR(revenue?.totalRevenueThisMonth ?? 0)}
             </CardTitle>
           </CardHeader>
           <CardFooter>
@@ -153,7 +151,7 @@ export const Dashboard = () => {
           <CardHeader>
             <CardDescription>Average Revenue</CardDescription>
             <CardTitle className='text-3xl font-bold'>
-              {convertIDR(revenue?.averageRevenueThisMonth || 0)}
+              {convertIDR(revenue?.averageRevenueThisMonth ?? 0)}
             </CardTitle>
           </CardHeader>
           <CardFooter>
@@ -166,7 +164,7 @@ export const Dashboard = () => {
           <CardHeader>
             <CardDescription>Total Order</CardDescription>
             <CardTitle className='text-3xl font-bold'>
-              {totalOrderThisMonth}
+              {totalOrder ?? 0}
             </CardTitle>
           </CardHeader>
           <CardFooter>
@@ -179,7 +177,7 @@ export const Dashboard = () => {
           <CardHeader>
             <CardDescription>Growth Rate</CardDescription>
             <CardTitle className='text-3xl font-bold'>
-              {revenue?.growthRate || 0}%
+              {revenue?.growthRate ?? 0}%
             </CardTitle>
           </CardHeader>
           <CardFooter>
@@ -192,14 +190,14 @@ export const Dashboard = () => {
       <div className='flex flex-col gap-4 lg:flex-row'>
         <Card className='w-full lg:w-2/3'>
           <CardHeader>
-            <CardTitle>Order Create per Week</CardTitle>
+            <CardTitle>Order Create Per Week</CardTitle>
             <CardDescription>
-              Showing order from {lastWeek.toLocaleDateString()} to{' '}
+              Showing orders from {lastWeek.toLocaleDateString()} to{' '}
               {new Date().toLocaleDateString()}
             </CardDescription>
           </CardHeader>
           <div className='h-64 w-full p-6'>
-            <LineCharts data={orders || []} />
+            <LineCharts data={orders} />
           </div>
         </Card>
         <Card className='w-full lg:w-1/3'>
@@ -218,7 +216,7 @@ export const Dashboard = () => {
                     <h3 className='font-semibold'>{order?.customer_name}</h3>
                     <p className='text-muted-foreground text-sm'>
                       Table:{' '}
-                      {(order.tables as unknown as { name: string })?.name}
+                      {(order?.tables as unknown as { name: string })?.name}
                     </p>
                     <p className='text-muted-foreground text-sm'>
                       Order ID: {order?.id}

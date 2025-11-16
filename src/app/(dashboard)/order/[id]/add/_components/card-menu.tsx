@@ -33,7 +33,18 @@ export const CardMenu = ({
         </div>
       </CardContent>
       <CardFooter className='flex items-center justify-between p-4'>
-        <div className='text-xl font-bold'>{convertIDR(menu.price)}</div>
+        <div>
+          {menu.discount > 0 && (
+            <div className='text-muted-foreground text-sm line-through'>
+              {convertIDR(menu.price)}
+            </div>
+          )}
+          <div className='text-xl font-bold'>
+            {menu.discount > 0
+              ? convertIDR(menu.price - menu.price * (menu.discount / 100))
+              : convertIDR(menu.price)}
+          </div>
+        </div>
         <Button
           className='cursor-pointer'
           onClick={() => onAddToCart(menu, 'increment')}
