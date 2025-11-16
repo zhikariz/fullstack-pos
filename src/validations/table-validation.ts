@@ -16,3 +16,8 @@ export const tableSchema = z.object({
 
 export type Table = z.infer<typeof tableSchema> & { id: string };
 export type TableForm = z.infer<typeof tableFormSchema>;
+
+export type TableMapType = Table & {
+  position_x: number;
+  position_y: number;
+};

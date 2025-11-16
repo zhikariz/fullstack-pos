@@ -33,6 +33,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import DialogCreateOrderTakeAway from './dialog-create-order-take-away';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TableMap } from './table-map';
 
 export const OrderManagement = () => {
   const profile = useAuthStore((state) => state.profile);
@@ -230,61 +232,72 @@ export const OrderManagement = () => {
 
   return (
     <div className='w-full'>
-      <div className='mb-4 flex w-full flex-col justify-between gap-2 lg:flex-row'>
-        <h1 className='text-2xl font-bold'>Order Management</h1>
-        <div className='flex gap-2'>
-          <Input
-            placeholder='Search...'
-            onChange={(e) => handleChangeSearch(e.target.value)}
-          />
-          {profile.role !== 'kitchen' && (
-            <DropdownMenu
-              open={openCreateOrder}
-              onOpenChange={setOpenCreateOrder}
-            >
-              <DropdownMenuTrigger asChild>
-                <Button variant='outline'>Create</Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuLabel className='font-bold'>
-                  Create Order
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <Dialog>
-                  <DialogTrigger className='hover:bg-muted flex w-full items-center gap-2 rounded-md p-2 text-sm'>
-                    <Utensils className='size-4' />
-                    Dine In
-                  </DialogTrigger>
-                  <DialogCreateOrderDineIn
-                    tables={tables}
-                    closeDialog={() => setOpenCreateOrder(false)}
-                  />
-                </Dialog>
-                <Dialog>
-                  <DialogTrigger className='hover:bg-muted flex w-full items-center gap-2 rounded-md p-2 text-sm'>
-                    <Package className='size-4' />
-                    Take Away
-                  </DialogTrigger>
-                  <DialogCreateOrderTakeAway
-                    closeDialog={() => setOpenCreateOrder(false)}
-                  />
-                </Dialog>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+      <Tabs defaultValue='list'>
+        <div className='mb-4 flex w-full flex-col justify-between gap-2 lg:flex-row'>
+          <h1 className='text-2xl font-bold'>Order Management</h1>
+          <TabsList>
+            <TabsTrigger value='list'>Order List</TabsTrigger>
+            <TabsTrigger value='map'>Table Map</TabsTrigger>
+          </TabsList>
         </div>
-      </div>
-
-      <DataTable
-        headers={HEADER_TABLE_ORDER}
-        data={filteredData}
-        isLoading={isLoading}
-        totalPages={totalPages}
-        currentPage={currentPage}
-        currentLimit={currentLimit}
-        onChangePage={handleChangePage}
-        onChangeLimit={handleChangeLimit}
-      />
+        <TabsContent value='list'>
+          <div className='mb-4 flex justify-between gap-2'>
+            <Input
+              placeholder='Search...'
+              className='max-w-64'
+              onChange={(e) => handleChangeSearch(e.target.value)}
+            />
+            {profile.role !== 'kitchen' && (
+              <DropdownMenu
+                open={openCreateOrder}
+                onOpenChange={setOpenCreateOrder}
+              >
+                <DropdownMenuTrigger asChild>
+                  <Button variant='outline'>Create</Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuLabel className='font-bold'>
+                    Create Order
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <Dialog>
+                    <DialogTrigger className='hover:bg-muted flex w-full items-center gap-2 rounded-md p-2 text-sm'>
+                      <Utensils className='size-4' />
+                      Dine In
+                    </DialogTrigger>
+                    <DialogCreateOrderDineIn
+                      tables={tables}
+                      closeDialog={() => setOpenCreateOrder(false)}
+                    />
+                  </Dialog>
+                  <Dialog>
+                    <DialogTrigger className='hover:bg-muted flex w-full items-center gap-2 rounded-md p-2 text-sm'>
+                      <Package className='size-4' />
+                      Take Away
+                    </DialogTrigger>
+                    <DialogCreateOrderTakeAway
+                      closeDialog={() => setOpenCreateOrder(false)}
+                    />
+                  </Dialog>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+          <DataTable
+            headers={HEADER_TABLE_ORDER}
+            data={filteredData}
+            isLoading={isLoading}
+            totalPages={totalPages}
+            currentPage={currentPage}
+            currentLimit={currentLimit}
+            onChangePage={handleChangePage}
+            onChangeLimit={handleChangeLimit}
+          />
+        </TabsContent>
+        <TabsContent value='map'>
+          <TableMap tables={tables || []} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
