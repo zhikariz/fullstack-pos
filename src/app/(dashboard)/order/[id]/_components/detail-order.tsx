@@ -124,7 +124,7 @@ export const DetailOrder = ({ id }: { id: string }) => {
             </span>
           </div>
         </div>,
-        <div>{convertIDR(item.menus.price * item.quantity)}</div>,
+        <div>{convertIDR(item.nominal)}</div>,
         <div
           className={cn('w-fit rounded-full px-2 py-1 text-white capitalize', {
             'bg-gray-500': item.status === 'pending',

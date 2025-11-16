@@ -85,11 +85,11 @@ export const CartSection = ({
                     <div>
                       <p className='text-sm'>{item.menu.name}</p>
                       <p className='text-muted-foreground text-xs'>
-                        {convertIDR(item.total / item.quantity)}
+                        {convertIDR(item.nominal / item.quantity)}
                       </p>
                     </div>
                   </div>
-                  <p className='text-sm'>{convertIDR(item.total)}</p>
+                  <p className='text-sm'>{convertIDR(item.nominal)}</p>
                 </div>
                 <div className='flex w-full items-center gap-4'>
                   <Input

@@ -17,7 +17,13 @@ const Receipt = ({
     created_at: string;
   };
   orderMenu:
-    | { id: string; menus: Menu; quantity: number; status: string }[]
+    | {
+        id: string;
+        menus: Menu;
+        quantity: number;
+        nominal: number;
+        status: string;
+      }[]
     | null
     | undefined;
   orderId: string;
