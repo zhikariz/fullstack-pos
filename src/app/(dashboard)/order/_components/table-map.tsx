@@ -22,9 +22,11 @@ export const TableNodes = ({
     capacity: number;
     status: string;
     order?: {
+      id: string;
       order_id: string;
       customer_name: string;
     };
+    handleReservation: (id: string, table_id: string, status: string) => void;
   };
 }) => {
   const [openCreateOrder, setOpenCreateOrder] = useState(false);
@@ -67,12 +69,40 @@ export const TableNodes = ({
               <p className='text-muted-foreground text-xs'>
                 Customer Name: {data.order.customer_name}
               </p>
-              <Link
-                href={`/order/${data.order.order_id}`}
-                className='mt-2 w-full'
-              >
-                <Button>View Detail Order</Button>
-              </Link>
+              {data.status === 'unavailable' ? (
+                <Link
+                  href={`/order/${data.order.order_id}`}
+                  className='mt-2 w-full'
+                >
+                  <Button>View Detail Order</Button>
+                </Link>
+              ) : (
+                <div className='flex w-full gap-2'>
+                  <Button
+                    variant='destructive'
+                    onClick={() =>
+                      data.handleReservation(
+                        `${data.order?.id}`,
+                        data.id,
+                        'cancelled'
+                      )
+                    }
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={() =>
+                      data.handleReservation(
+                        `${data.order?.id}`,
+                        data.id,
+                        'process'
+                      )
+                    }
+                  >
+                    Process
+                  </Button>
+                </div>
+              )}
             </div>
           ) : (
             <Dialog open={openCreateOrder} onOpenChange={setOpenCreateOrder}>
@@ -97,6 +127,7 @@ export const TableNodes = ({
 export const TableMap = ({
   tables,
   activeOrders,
+  handleReservation,
 }: {
   tables: TableMapType[];
   activeOrders: {
@@ -104,6 +135,7 @@ export const TableMap = ({
     customer_name: string;
     tables: unknown;
   }[];
+  handleReservation: (id: string, table_id: string, status: string) => void;
 }) => {
   const nodeTypes = {
     tableNode: TableNodes,
@@ -120,6 +152,7 @@ export const TableMap = ({
         order: activeOrders.find((order) => {
           return (order.tables as unknown as { id: string })?.id === table.id;
         }),
+        handleReservation,
       },
       type: 'tableNode',
     }));

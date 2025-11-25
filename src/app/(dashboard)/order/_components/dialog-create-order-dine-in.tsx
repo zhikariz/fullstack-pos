@@ -91,7 +91,7 @@ const DialogCreateOrderDineIn = ({
             {selectedTable ? (
               <div className='space-y-2'>
                 <Label>Table</Label>
-                <Input name='table_id' value={selectedTable.id} disabled />
+                <Input name='table_id' value={selectedTable.name} disabled />
               </div>
             ) : (
               <FormSelect
